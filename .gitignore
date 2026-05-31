@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+dist/
+out/
+
+# .NET
+*.user
+*.suo
+.vs/
+*.swp
+*.bak
+
+# Rider / JetBrains
+.idea/
+
+# VS Code
+.vscode/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!packages/repositories.config
+
+# Runtime credentials (DepotDownloader stores login tokens here)
+account.config
+*.config.bak
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Depot download output
+depots/
+.DepotDownloader/
