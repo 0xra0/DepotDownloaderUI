@@ -35,3 +35,6 @@ desktop.ini
 # Depot download output
 depots/
 .DepotDownloader/
+
+# Rust port build output
+/rust/target/

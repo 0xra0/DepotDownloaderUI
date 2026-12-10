@@ -1,0 +1,23 @@
+[package]
+name = "depot-downloader-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Modern desktop GUI (egui + wgpu via eframe) for depot-downloader"
+
+[dependencies]
+depot-downloader.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+eframe.workspace = true
+egui.workspace = true
+qrcode.workspace = true
+rfd.workspace = true
+
+[[bin]]
+name = "depot-downloader-ui"
+path = "src/main.rs"

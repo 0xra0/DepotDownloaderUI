@@ -1,0 +1,10 @@
+# Build output (13+ GB — never commit)
+/target/
+
+# Local download-test output
+/depots/
+/.DepotDownloader/
+
+# Runtime credential stores
+account.config
+account.config.bak
