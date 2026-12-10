@@ -336,6 +336,20 @@ impl DepotDownloaderApp {
     }
 
     fn view_download(&mut self, ui: &mut egui::Ui) {
+        // The whole view scrolls when the window is small (e.g. tiled by a
+        // compositor below our minimum size) instead of clipping fields.
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                self.view_download_inner(ui);
+            });
+    }
+
+    fn view_download_inner(&mut self, ui: &mut egui::Ui) {
+        // Responsive field width: fills the card but leaves room for the
+        // label column (and the Browse button on its row).
+        let field_w = (ui.available_width() - 130.0).clamp(180.0, 320.0);
+
         // ── Account card ──
         theme::card().show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -349,14 +363,14 @@ impl DepotDownloaderApp {
             ui.add_space(4.0);
             egui::Grid::new("account_grid").num_columns(2).spacing([12.0, 7.0]).show(ui, |ui| {
                 ui.label("Username");
-                ui.add(egui::TextEdit::singleline(&mut self.vm.username).desired_width(260.0));
+                ui.add(egui::TextEdit::singleline(&mut self.vm.username).desired_width(field_w));
                 ui.end_row();
                 ui.label("Password");
                 ui.add(
                     egui::TextEdit::singleline(&mut self.vm.password)
                         .password(true)
                         .hint_text("optional — leave empty to use the saved login token")
-                        .desired_width(260.0),
+                        .desired_width(field_w),
                 );
                 ui.end_row();
             });
@@ -374,15 +388,16 @@ impl DepotDownloaderApp {
         // ── Download card ──
         theme::card().show(ui, |ui| {
             theme::heading(ui, "Download");
-            egui::Grid::new("dl_grid").num_columns(3).spacing([12.0, 7.0]).show(ui, |ui| {
+            // Two columns: the third (hint) column forced horizontal overflow
+            // at narrow window sizes, clipping the Browse button.
+            egui::Grid::new("dl_grid").num_columns(2).spacing([12.0, 7.0]).show(ui, |ui| {
                 ui.label("App ID");
                 ui.add(
                     egui::TextEdit::singleline(&mut self.vm.app_id)
-                        .hint_text("e.g. 2722710")
+                        .hint_text("e.g. 2722710 — from the Steam store URL")
                         .font(egui::FontId::proportional(17.0))
-                        .desired_width(280.0),
+                        .desired_width(field_w),
                 );
-                ui.label(egui::RichText::new("Steam store URL contains the AppID").size(11.0).color(theme::muted()));
                 ui.end_row();
 
                 ui.label("Depot ID");
@@ -390,23 +405,30 @@ impl DepotDownloaderApp {
                     egui::TextEdit::singleline(&mut self.vm.depot_id)
                         .hint_text("optional — all depots if empty")
                         .font(egui::FontId::proportional(17.0))
-                        .desired_width(280.0),
+                        .desired_width(field_w),
                 );
                 ui.end_row();
 
                 ui.label("Branch");
-                ui.add(egui::TextEdit::singleline(&mut self.vm.branch).desired_width(160.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.vm.branch)
+                        .hint_text("public")
+                        .desired_width(field_w),
+                );
                 ui.end_row();
 
                 ui.label("Install directory");
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.vm.install_dir)
-                        .hint_text("default: ./depots/<depot>/<build>")
-                        .desired_width(340.0),
-                );
-                if ui.button("📁 Browse…").clicked() {
-                    self.browse_directory();
-                }
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    let dir_w = (ui.available_width() - 110.0).clamp(150.0, field_w);
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.vm.install_dir)
+                            .hint_text("default: ./depots/<depot>/<build>")
+                            .desired_width(dir_w),
+                    );
+                    if ui.button("📁 Browse…").clicked() {
+                        self.browse_directory();
+                    }
+                });
                 ui.end_row();
             });
         });
