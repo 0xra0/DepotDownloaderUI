@@ -37,8 +37,9 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("DepotDownloader")
-            .with_inner_size([1020.0, 680.0])
-            .with_min_inner_size([780.0, 520.0]),
+            .with_inner_size([1180.0, 780.0])
+            .with_min_inner_size([780.0, 520.0])
+            .with_maximized(true),
         renderer: eframe::Renderer::Wgpu,
         ..Default::default()
     };
