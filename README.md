@@ -1,95 +1,59 @@
-# DepotDownloader UI
+# DepotDownloaderUI — Rust
 
-A beautiful, Linux-native desktop GUI for [DepotDownloader](https://github.com/SteamRE/DepotDownloader) — download Steam games, tools, and workshop content **without installing the proprietary Steam client**.
+A modern desktop GUI and CLI for downloading Steam depot content, **without installing the Steam client** — a full Rust port of [SteamRE DepotDownloader](https://github.com/SteamRE/DepotDownloader) (C#, GPL-2.0, file-for-file mapping).
 
-Built with [Avalonia UI](https://avaloniaui.net/) and [SteamKit2](https://github.com/SteamRE/SteamKit2). Works on Linux, Windows, and macOS.
+![Screenshot](docs_screenshot.png)
 
----
+Built with **egui + wgpu** (via eframe). Two crates:
+
+```
+crates/depot-downloader       core library + CLI (mirrors DepotDownloader/*.cs)
+crates/depot-downloader-ui    desktop GUI (drives the CLI as a subprocess)
+```
 
 ## Features
 
-- Steam dark theme UI
-- Username / password login with saved credentials (`-remember-password`)
-- **Steam Guard email code** — enter the code directly in the GUI (no mobile app needed)
-- QR code login support (scan with Steam mobile app)
-- Real-time download log with progress bar
-- App ID, Depot ID, install directory, branch, OS, architecture, and parallel download settings
-- Folder picker for install directory
-- Cancel in-flight downloads
+- **Login** — anonymous, username/password, saved refresh token (no password after the first login), or **QR code** scanned with the Steam mobile app
+- **Downloads** — app/depot selection, branch, OS/architecture, filelist filtering, resumable staged writes, parallel chunk downloads
+- **Validation** — every chunk is Adler-32 verified in flight; `-validate` re-checks existing files against manifest SHA-1s
+- **Live progress** — per-chunk percentage streamed from the CLI into the GUI progress bar
+- **Steam Guard** — email code modal in the GUI, or scan the QR printed by the CLI
 
----
-
-## Requirements
-
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- A Steam account (anonymous login works for free / dedicated-server content)
-
----
-
-## Build & Run
+## Build & run
 
 ```bash
-git clone https://github.com/0xra0/DepotDownloaderUI
-cd DepotDownloaderUI
-
-# Run the GUI
-dotnet run --project DepotDownloaderUI/DepotDownloaderUI.csproj
-
-# Or build a self-contained binary
-dotnet publish DepotDownloaderUI/DepotDownloaderUI.csproj \
-  -c Release -r linux-x64 --self-contained \
-  -o dist/
-./dist/DepotDownloaderUI
+cargo build --release --workspace
+./target/release/depot-downloader -app <id> [-depot <id> [-manifest <id>]] [-dir <path>]
+./target/release/depot-downloader-ui          # GUI
 ```
 
----
+Prebuilt Linux binaries: see [Releases](https://github.com/0xra0/DepotDownloaderUI/releases).
 
-## Usage
+## How the port stays faithful
 
-1. Enter your **Steam username** and **password**
-2. Tick **"Use email code"** if you use Steam Guard via email (no mobile app)
-3. Enter the **App ID** of the game or tool you want to download
-   - e.g. `2722710` for the Starfield Creation Kit
-4. Optionally fill in Depot ID and install directory
-5. Click **Start Download**
-6. If Steam Guard triggers, a green panel appears — paste the emailed code and click **Submit**
+Every C# source file has a named Rust counterpart (`Program.cs` → `main.rs`, `Steam3Session.cs` → `steam3_session.rs`, …), and wire-format details were taken from the SteamKit2/SteamDatabase sources rather than guessed:
 
-### Finding App / Depot IDs
+- Manifests are ZIP-wrapped, magic-framed protobuf sections (`0x71F617D0` payload / `0x1F4812BE` metadata / `0x1B81B817` signature / `0x32C415AB` end)
+- Filenames decrypt from base64 → AES-256-CBC with an ECB-encrypted IV prefix
+- Chunks decrypt the same way, then decompress via VSZa/zstd, legacy VZip/LZMA, ZIP, or raw, and verify with Adler-32 (seed 0)
+- PICS buffers are compressed **binary VDF** (a text parser silently hangs)
+- The license list arrives as a pushed `CMsgClientLicenseList` (EMsg 780)
 
-- App ID is in the Steam store URL: `store.steampowered.com/app/**2722710**/...`
-- Depot IDs and sizes: `https://api.steamcmd.net/v1/info/<appid>`
+See [ARCHITECTURE.md](RUST_README.md) for the full C# → Rust file mapping, verified-status notes, and debugging notes.
 
----
-
-## CLI (no GUI)
-
-The underlying DepotDownloader CLI still works standalone:
+## Download example
 
 ```bash
-dotnet run --project DepotDownloader/DepotDownloader.csproj -- \
-  -app 2722710 -depot 2722711 \
-  -username YOUR_USER -no-mobile \
-  -remember-password \
-  -dir ~/downloads/StarfieldCK
+# download depot 2722711 of app 2722710 into ~/Downloads (validated)
+./depot-downloader -app 2722710 -depot 2722711 -dir ~/Downloads -validate
 ```
 
----
+## Known limitations
 
-## Project structure
-
-```
-DepotDownloader/      # Original CLI (SteamRE/DepotDownloader, GPL-2.0)
-DepotDownloaderUI/    # Avalonia GUI wrapper (this project)
-  ViewModels/
-    MainWindowViewModel.cs   # All download logic, subprocess management, 2FA handling
-  Views/
-    MainWindow.axaml         # UI layout and Steam theme
-    MainWindow.axaml.cs      # Folder picker, auto-scroll
-```
-
----
+- Workshop content (`-pubfile` / `-ugc`) is not implemented yet
+- Passworded branches are reported as unsupported rather than failing silently
+- The GUI is Linux-first; Windows builds compile but are not shipped yet
 
 ## License
 
-- `DepotDownloader/` — [GPL-2.0](LICENSE) © SteamRE Team
-- `DepotDownloaderUI/` — GPL-2.0 (same license, as required by the core)
+GPL-2.0, same as the original (see [LICENSE](LICENSE)).

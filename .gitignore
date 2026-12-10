@@ -1,40 +1,19 @@
-# Build output
-bin/
-obj/
-dist/
-out/
+# Build output (multi-GB — never commit)
+/target/
 
-# .NET
-*.user
-*.suo
-.vs/
-*.swp
-*.bak
+# Local download-test output
+/depots/
+/.DepotDownloader/
 
-# Rider / JetBrains
-.idea/
-
-# VS Code
-.vscode/
-
-# NuGet
-*.nupkg
-*.snupkg
-packages/
-!packages/repositories.config
-
-# Runtime credentials (DepotDownloader stores login tokens here)
+# Runtime credential stores
 account.config
-*.config.bak
+account.config.bak
 
-# OS
+# OS / editor noise
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Depot download output
-depots/
-.DepotDownloader/
-
-# Rust port build output
-/rust/target/
+.vs/
+.vscode/
+.idea/
+*.swp
