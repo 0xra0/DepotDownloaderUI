@@ -294,7 +294,7 @@ impl DepotDownloaderApp {
                 }
                 let enter_pressed = code_edit.lost_focus()
                     && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                if (ui.button("Submit code").clicked() || enter_pressed)
+                if (ui.add(theme::action_button("Submit code", true, true)).clicked() || enter_pressed)
                     && !self.vm.two_factor_code.trim().is_empty()
                 {
                     submitted = true;
@@ -302,7 +302,7 @@ impl DepotDownloaderApp {
 
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
-                    if ui.small_button("Didn't get a code? Abort login").clicked() {
+                    if ui.add(theme::action_button("Didn't get a code? Abort login", true, false)).clicked() {
                         aborted = true;
                     }
                     ui.label(
@@ -419,19 +419,15 @@ impl DepotDownloaderApp {
                 theme::heading(ui, "Progress");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if self.vm.is_downloading {
-                        if ui.button("Cancel").clicked() {
+                        if ui.add(theme::action_button("Cancel", true, false)).clicked() {
                             self.cancel_download();
                         }
                     } else {
                         let enabled = !self.vm.app_id.trim().is_empty();
-                        ui.add_enabled(
-                            enabled,
-                            egui::Button::new(
-                                egui::RichText::new(self.vm.download_button_text()).strong(),
-                            ),
-                        )
-                        .clicked()
-                        .then(|| self.start_download());
+                        let button = theme::action_button(&self.vm.download_button_text(), enabled, true);
+                        ui.add_enabled(enabled, button)
+                            .clicked()
+                            .then(|| self.start_download());
                     }
                 });
             });

@@ -61,10 +61,27 @@ pub fn apply(ctx: &eframe::egui::Context) {
     widget_style(visuals);
 
     style.spacing.item_spacing = eframe::egui::vec2(10.0, 8.0);
-    style.spacing.button_padding = eframe::egui::vec2(14.0, 6.0);
+    style.spacing.button_padding = eframe::egui::vec2(16.0, 9.0);
     style.spacing.window_margin = Margin::same(12);
     style.spacing.menu_margin = Margin::same(8);
     });
+}
+
+/// Large, clearly readable action button (Start Download / Submit / Cancel).
+pub fn action_button(label: &str, enabled: bool, primary: bool) -> eframe::egui::Button<'static> {
+    let text = eframe::egui::RichText::new(label).size(15.5).strong();
+    let mut button = eframe::egui::Button::new(text)
+        .corner_radius(CornerRadius::same(8))
+        .min_size(eframe::egui::vec2(150.0, 38.0));
+    if primary {
+        button = button
+            .fill(ACCENT_DIM)
+            .stroke(Stroke::new(1.0, ACCENT));
+    } else {
+        button = button.fill(eframe::egui::Color32::from_rgb(0x2b, 0x30, 0x3d));
+    }
+    let _ = enabled;
+    button
 }
 
 /// Rounded card container used by all views.
@@ -79,11 +96,11 @@ pub fn card() -> eframe::egui::Frame {
 
 /// Sidebar navigation button; returns true when clicked.
 pub fn nav_button(ui: &mut eframe::egui::Ui, label: &str, icon: &str, selected: bool) -> bool {
-    let text = eframe::egui::RichText::new(format!("{icon}  {label}")).size(15.0);
+    let text = eframe::egui::RichText::new(format!("{icon}  {label}")).size(16.0);
     let button = eframe::egui::Button::new(text)
         .fill(if selected { ACCENT_DIM } else { eframe::egui::Color32::TRANSPARENT })
         .corner_radius(CornerRadius::same(6))
-        .min_size(eframe::egui::vec2(ui.available_width(), 30.0));
+        .min_size(eframe::egui::vec2(ui.available_width(), 36.0));
     ui.add_space(2.0);
     ui.add(button).clicked()
 }
